@@ -81,4 +81,34 @@ export async function run(test) {
     for (const d of visible) assert.ok(names.has(d.name), `definition "${d.name}" never rendered`);
     assert.ok(visible.length > 15);
   });
+
+  const signOut = async (apiVersion, dropUpdate) => {
+    globalThis.__obsidianApiVersion = apiVersion;
+    try {
+      const plugin = fakePlugin({ settings: { token: "t", githubLogin: "me", repo: "me/v" } });
+      const { tab, rows } = render(plugin);
+      if (dropUpdate) tab.update = undefined;
+      const calls = { update: 0, display: 0 };
+      const display = tab.display.bind(tab);
+      if (!dropUpdate) tab.update = () => { calls.update++; };
+      tab.display = () => { calls.display++; display(); };
+      Setting.rendered.length = 0;
+      rows.find((r) => r.name === "Signed in").settingEl.handlers[0]();
+      await new Promise((r) => setTimeout(r, 0));
+      return { calls, rows: [...Setting.rendered] };
+    } finally {
+      delete globalThis.__obsidianApiVersion;
+    }
+  };
+
+  await test("below 1.13, signing out re-renders through display() instead of throwing on update()", async () => {
+    const { calls, rows } = await signOut("1.12.0", true);
+    assert.equal(calls.display, 1);
+    assert.ok(rows.some((r) => r.name === "Sign in with a token"), "the fallback tab did not re-render signed out");
+  });
+
+  await test("on 1.13+, signing out refreshes through update(), not display()", async () => {
+    const { calls } = await signOut("1.13.0", false);
+    assert.deepEqual(calls, { update: 1, display: 0 });
+  });
 }
