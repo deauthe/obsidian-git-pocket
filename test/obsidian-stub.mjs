@@ -8,6 +8,12 @@ export class Notice { constructor(msg) { this.msg = msg; } }
 export const Platform = { isMobile: false, isIosApp: false, isAndroidApp: false };
 export function debounce(f) { return f; }
 export function addIcon() {}
+export function requireApiVersion(version) {
+  const have = (globalThis.__obsidianApiVersion ?? "1.16.0").split(".").map(Number);
+  const want = version.split(".").map(Number);
+  for (let i = 0; i < 3; i++) if ((have[i] ?? 0) !== (want[i] ?? 0)) return (have[i] ?? 0) > (want[i] ?? 0);
+  return true;
+}
 
 /** Records what the tab asked for, so a test can assert the rendered surface. */
 export class Setting {

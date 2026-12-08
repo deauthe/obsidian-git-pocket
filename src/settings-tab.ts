@@ -3,6 +3,7 @@ import {
   Modal,
   Notice,
   PluginSettingTab,
+  requireApiVersion,
   Setting,
   type SettingControl,
   type SettingDefinition,
@@ -29,10 +30,10 @@ interface AppSettingLike {
     | undefined;
 }
 
-const STARTER_GITIGNORE = `# Git Pocket starter
-.obsidian/workspace.json
-.obsidian/workspace-mobile.json
-.obsidian/cache
+const starterGitignore = (configDir: string) => `# Git Pocket starter
+${configDir}/workspace.json
+${configDir}/workspace-mobile.json
+${configDir}/cache
 .trash/
 .DS_Store
 `;
@@ -176,7 +177,7 @@ export class GitPocketSettingTab extends PluginSettingTab {
               s.githubLogin = "";
               s.tokenKind = "";
               await this.plugin.saveSettings();
-              this.update();
+              this.refresh();
             })();
           },
         },
@@ -224,7 +225,7 @@ export class GitPocketSettingTab extends PluginSettingTab {
       if (!s.authorEmail) s.authorEmail = user.email;
       await this.plugin.saveSettings();
       new Notice(`Signed in as @${user.login}.`);
-      this.update();
+      this.refresh();
     } catch (e) {
       new Notice(e instanceof Error ? e.message : String(e), 8000);
     }
@@ -282,7 +283,7 @@ export class GitPocketSettingTab extends PluginSettingTab {
           s.branch = repo.defaultBranch || "main";
           await this.plugin.saveSettings();
           await this.wireRemote();
-          this.update();
+          this.refresh();
         })();
       }).open();
     } catch (e) {
@@ -308,7 +309,7 @@ export class GitPocketSettingTab extends PluginSettingTab {
             await this.plugin.git.init(s.branch);
             await this.wireRemote();
             new Notice("Repository initialised.");
-            this.update();
+            this.refresh();
           } catch (e) {
             new Notice(e instanceof Error ? e.message : String(e), 8000);
           }
@@ -323,7 +324,7 @@ export class GitPocketSettingTab extends PluginSettingTab {
       new Notice("A .gitignore already exists — leaving it alone.");
       return;
     }
-    await this.plugin.git.writeGitignore(STARTER_GITIGNORE);
+    await this.plugin.git.writeGitignore(starterGitignore(this.app.vault.configDir));
     new Notice("Wrote .gitignore.");
   }
 
@@ -495,6 +496,11 @@ export class GitPocketSettingTab extends PluginSettingTab {
     };
   }
 
+  private refresh(): void {
+    if (requireApiVersion("1.13.0")) this.update();
+    else this.display();
+  }
+
   /* ------------------------- pre-1.13 fallback ------------------------- */
 
   /**
@@ -519,7 +525,7 @@ export class GitPocketSettingTab extends PluginSettingTab {
       if (!resolve(group.visible, true)) return;
       const host = group.cls ? root.createDiv({ cls: group.cls }) : root;
       if (group.heading) new Setting(host).setName(group.heading).setHeading();
-      for (const child of group.items ?? []) this.renderItem(host, child as SettingDefinitionItem);
+      for (const child of group.items ?? []) this.renderItem(host, child);
       return;
     }
 
