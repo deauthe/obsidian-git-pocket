@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import git from "isomorphic-git";
 import { nodeAdapter } from "./adapter.mjs";
-import { GitService, planFrom, groupByDay, foldedOids } from "../build-test/entry.js";
+import { GitService, planFrom, groupByDay, foldedOids } from "../build-test/entry.mjs";
 import { run as runSettings } from "./settings.mjs";
 
 let failures = 0;

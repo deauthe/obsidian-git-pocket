@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { Setting, GitPocketSettingTab, DEFAULT_SETTINGS } from "../build-test/entry.js";
+import { Setting, GitPocketSettingTab, DEFAULT_SETTINGS } from "../build-test/entry.mjs";
 
 export async function run(test) {
   const fakePlugin = (overrides = {}) => ({

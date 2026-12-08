@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "node esbuild.config.mjs",
     "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
-    "test": "esbuild test/entry.ts --bundle --outfile=build-test/entry.js --format=esm --platform=node --external:isomorphic-git --alias:obsidian=./test/obsidian-stub.mjs --inject:src/shims.ts --log-level=error && node test/run.mjs",
+    "test": "esbuild test/entry.ts --bundle --outfile=build-test/entry.mjs --format=esm --platform=node --external:isomorphic-git --alias:obsidian=./test/obsidian-stub.mjs --inject:src/shims.ts --log-level=error && node test/run.mjs",
     "install-local": "node scripts/install-local.mjs"
   },
   "keywords": [],
@@ -15,11 +15,11 @@
   "devDependencies": {
     "@types/node": "^24.0.0",
     "esbuild": "^0.25.0",
-    "obsidian": "latest",
+    "obsidian": "^1.16.0",
     "typescript": "^5.7.0"
   },
   "dependencies": {
     "buffer": "^6.0.3",
-    "isomorphic-git": "^1.27.1"
+    "isomorphic-git": "^1.45.3"
   }
 }
